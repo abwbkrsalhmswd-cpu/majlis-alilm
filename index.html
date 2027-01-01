@@ -3,75 +3,84 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مجلس العلم</title>
+<title>جلسة العلم</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{font-family:system-ui,sans-serif;background:#f0f2f5;margin:0;color:#050505;padding-bottom:64px}
-.topbar{background:#fff;position:sticky;top:0;z-index:10;box-shadow:0 1px 4px #0002}
-.toprow{display:flex;align-items:center;gap:8px;padding:8px 12px;max-width:640px;margin:auto}
-.logo{width:40px;height:40px;border-radius:50%;background:#166534;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;flex:none}
-.search{flex:1;background:#f0f2f5;border:0;border-radius:20px;padding:10px 14px;font-size:15px}
-.iconbtn{width:40px;height:40px;border-radius:50%;background:#e4e6eb;border:0;font-size:19px;cursor:pointer;flex:none}
-.nav{display:flex;max-width:640px;margin:auto}
-.nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:9px;font-size:22px;cursor:pointer;color:#65676b}
-.nav button.on{color:#166534;border-bottom-color:#166534}
-main{max-width:640px;margin:auto;padding:10px}
-.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px #0002}
+body{font-family:system-ui,sans-serif;background:#f0f2f5;margin:0;color:#050505}
+.topbar{background:#fff;position:sticky;top:0;z-index:10}
+.toprow{display:flex;align-items:center;gap:10px;padding:8px 14px;max-width:640px;margin:auto}
+.brand{font-size:30px;font-weight:800;color:#1877f2;letter-spacing:-1px;margin-inline-end:auto}
+.circlebtn{width:42px;height:42px;border-radius:50%;background:#e4e6eb;border:0;font-size:20px;cursor:pointer;flex:none}
+.iconrow{display:flex;max-width:640px;margin:auto;border-bottom:1px solid #ddd}
+.iconrow button{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:8px 0;font-size:24px;cursor:pointer;color:#050505;position:relative}
+.iconrow button.on{color:#1877f2;border-bottom-color:#1877f2}
+.searchbox{max-width:640px;margin:auto;padding:0 12px 8px}
+.searchbox input{width:100%;background:#f0f2f5;border:0;border-radius:20px;padding:11px 16px;font-size:15px}
+main{max-width:640px;margin:auto}
+.card{background:#fff;padding:12px;margin-bottom:8px}
 input,textarea,select{width:100%;padding:11px;margin:5px 0;border-radius:10px;border:1px solid #ddd;font-size:16px;background:#fff}
-.btn{width:100%;padding:12px;margin:5px 0;border-radius:10px;border:0;background:#166534;color:#fff;font-size:16px;cursor:pointer}
-.btn.alt{background:#e4e6eb;color:#050505}
-.btn.danger{background:#b91c1c}
+.btn{width:100%;padding:12px;margin:5px 0;border-radius:10px;border:0;background:#1877f2;color:#fff;font-size:16px;cursor:pointer;font-weight:bold}
+.btn.alt{background:#e7f3ff;color:#1877f2}
 .hidden{display:none}
-.stories{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px}
-.story{text-align:center;flex:none;cursor:pointer;font-size:13px}
-.story .ring{width:64px;height:64px;border-radius:50%;border:3px solid #166534;background:#dcfce7;display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:4px}
-.story.on .ring{background:#166534;color:#fff}
-.composer-top{display:flex;gap:8px;align-items:center}
-.composer-top input{flex:1;border-radius:20px;background:#f0f2f5;border:0;padding:12px 16px}
-.composer-actions{display:flex;border-top:1px solid #e4e6eb;margin-top:8px;padding-top:6px}
-.composer-actions button{flex:1;background:none;border:0;padding:9px;font-size:14px;cursor:pointer;border-radius:8px}
-.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#bbf7d0;flex:none}
-.avatar-ph{width:42px;height:42px;border-radius:50%;background:#bbf7d0;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#166534;flex:none}
-.bigavatar{width:110px;height:110px;border-radius:50%;object-fit:cover;background:#bbf7d0;border:4px solid #fff;margin-top:-55px}
-.cover{height:110px;border-radius:12px 12px 0 0;background:linear-gradient(135deg,#14532d,#22c55e);margin:-12px -12px 0}
-.post-head{display:flex;gap:8px;align-items:center}
-.author{font-weight:bold;cursor:pointer}
+.composer{display:flex;align-items:center;gap:10px;background:#fff;padding:10px 14px;margin-bottom:8px}
+.composer .hint{flex:1;background:#f0f2f5;border:0;border-radius:22px;padding:12px 16px;text-align:right;font-size:16px;cursor:pointer}
+.photo-btn{background:none;border:0;text-align:center;font-size:12px;cursor:pointer;color:#050505}
+.photo-btn .ic{font-size:28px;display:block}
+.avatar-wrap{position:relative;flex:none}
+.avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#dbeafe;display:block}
+.avatar-ph{width:44px;height:44px;border-radius:50%;background:#1877f2;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:19px}
+.online{position:absolute;bottom:1px;inset-inline-start:1px;width:13px;height:13px;border-radius:50%;background:#31a24c;border:2px solid #fff}
+.stories{display:flex;gap:8px;overflow-x:auto;padding:4px 10px 12px;background:#fff;margin-bottom:8px}
+.story{flex:none;width:112px;height:200px;border-radius:14px;position:relative;cursor:pointer;color:#fff;overflow:hidden}
+.story .label{position:absolute;bottom:10px;right:0;left:0;text-align:center;font-weight:bold;font-size:15px;text-shadow:0 1px 3px #0008}
+.story .bigic{position:absolute;top:55px;right:0;left:0;text-align:center;font-size:44px}
+.story.on{outline:3px solid #1877f2}
+.story.create{background:#fff;color:#050505;border:1px solid #ddd}
+.story.create .top{height:150px;background:linear-gradient(160deg,#14532d,#22c55e);display:flex;align-items:center;justify-content:center;font-size:52px}
+.story.create .plus{width:40px;height:40px;border-radius:50%;background:#1877f2;color:#fff;border:4px solid #fff;font-size:24px;display:flex;align-items:center;justify-content:center;margin:-20px auto 0;position:relative}
+.story.create .label{color:#050505;text-shadow:none;bottom:8px}
+.post-head{display:flex;gap:9px;align-items:flex-start}
+.author{font-weight:bold;cursor:pointer;font-size:16px}
 .meta{color:#65676b;font-size:13px}
-.followbtn{margin-inline-start:auto;background:#e7f3ff;color:#166534;border:0;border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:bold}
-.post-actions{display:flex;border-top:1px solid #e4e6eb;border-bottom:1px solid #e4e6eb;margin-top:10px;padding:4px 0}
-.post-actions button{flex:1;background:none;border:0;padding:9px;font-size:14px;cursor:pointer;color:#65676b;border-radius:8px;font-weight:bold}
-.post-actions button.liked{color:#166534}
+.dots{margin-inline-start:auto;background:none;border:0;font-size:20px;cursor:pointer;color:#65676b}
+.followbtn{background:#e7f3ff;color:#1877f2;border:0;border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:bold}
+.post-actions{display:flex;border-top:1px solid #e4e6eb;border-bottom:1px solid #e4e6eb;margin-top:10px;padding:3px 0}
+.post-actions button{flex:1;background:none;border:0;padding:10px 2px;font-size:14px;cursor:pointer;color:#65676b;border-radius:8px;font-weight:bold}
+.post-actions button.liked{color:#1877f2}
 audio,video{width:100%;margin-top:8px;border-radius:10px}
 .comment{display:flex;gap:7px;margin:7px 0}
-.comment .bubble{background:#f0f2f5;border-radius:14px;padding:8px 12px}
+.comment .bubble{background:#f0f2f5;border-radius:16px;padding:8px 12px}
 .row{display:flex;gap:7px}.row>*{flex:1}
-.bottomnav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;box-shadow:0 -1px 5px #0002;z-index:10}
-.bottomnav button{flex:1;background:none;border:0;padding:10px 4px;font-size:21px;cursor:pointer;color:#65676b}
-.bottomnav button span{display:block;font-size:11px}
-.bottomnav button.on{color:#166534}
+.cover{height:120px;border-radius:12px;background:linear-gradient(135deg,#1877f2,#42b883);margin-bottom:-55px}
+.bigavatar{width:110px;height:110px;border-radius:50%;object-fit:cover;background:#dbeafe;border:4px solid #fff}
 </style>
 </head>
 <body>
 
 <div class="topbar">
  <div class="toprow">
-  <div class="logo">م</div>
-  <input class="search" placeholder="بحث في مجلس العلم" oninput="searchPosts(this.value)">
-  <button class="iconbtn" onclick="loadFeed('all')">🏠</button>
-  <button class="iconbtn" onclick="showProfile(user.id)">👤</button>
+  <div class="brand">جلسة العلم</div>
+  <button class="circlebtn" onclick="openComposer('text');window.scrollTo(0,0)">＋</button>
+  <button class="circlebtn" onclick="document.getElementById('searchbox').classList.toggle('hidden')">🔍</button>
+  <button class="circlebtn" onclick="showProfile(user.id)">☰</button>
  </div>
- <div class="nav">
+ <div id="searchbox" class="searchbox hidden">
+  <input placeholder="بحث في جلسة العلم" oninput="searchPosts(this.value)">
+ </div>
+ <div class="iconrow">
   <button id="nav-all" class="on" onclick="loadFeed('all')">🏠</button>
   <button id="nav-following" onclick="loadFeed('following')">👥</button>
-  <button id="nav-mine" onclick="loadFeed('mine')">📝</button>
-  <button onclick="showProfile(user.id)">👤</button>
+  <button onclick="alert('الرسائل قريبًا إن شاء الله')">💬</button>
+  <button onclick="currentCat='خطب';renderCats();loadFeed('all')">📺</button>
+  <button onclick="alert('لا إشعارات جديدة')">🔔</button>
+  <button id="nav-mine" onclick="loadFeed('mine')">🛍️</button>
  </div>
 </div>
 
 <main>
-<section id="auth" class="card">
-<h2 style="text-align:center;color:#166534">مجلس العلم</h2>
+<section id="auth" class="card" style="text-align:center;padding:28px 16px">
+<h1 style="color:#1877f2;font-size:42px;margin:8px">جلسة العلم</h1>
 <input id="name" placeholder="الاسم (عند إنشاء حساب جديد)">
 <input id="email" type="email" placeholder="البريد الإلكتروني">
 <input id="pass" type="password" placeholder="كلمة المرور">
@@ -82,39 +91,32 @@ audio,video{width:100%;margin-top:8px;border-radius:10px}
 
 <section id="app" class="hidden">
 <div id="profileBox"></div>
-<div class="stories" id="cats"></div>
 
-<div class="card">
- <div class="composer-top">
-  <span id="myAvatar"></span>
-  <input id="composerHint" placeholder="بم تفكر؟ انشر فائدة..." readonly onclick="openComposer()">
- </div>
- <div id="composer" class="hidden">
-  <input id="title" placeholder="عنوان المنشور">
-  <select id="cat"><option>تفسير</option><option>أحاديث</option><option>خطب</option><option>فوائد</option></select>
-  <textarea id="body" rows="4" placeholder="اكتب النص هنا"></textarea>
-  <input id="file" type="file" class="hidden">
-  <button class="btn" onclick="publish()">نشر</button>
-  <p id="pubMsg"></p>
- </div>
- <div class="composer-actions">
-  <button onclick="openComposer('video')">🎥 فيديو</button>
-  <button onclick="openComposer('audio')">🎙️ صوت</button>
-  <button onclick="openComposer('text')">✍️ نص</button>
- </div>
+<div class="composer">
+ <span id="myAvatar"></span>
+ <button class="hint" id="composerHint" onclick="openComposer('text')">بم تفكر؟</button>
+ <button class="photo-btn" onclick="openComposer('video')"><span class="ic">🖼️</span>صورة / فيديو</button>
 </div>
 
+<div id="composer" class="card hidden">
+ <input id="title" placeholder="عنوان المنشور">
+ <select id="cat"><option>تفسير</option><option>أحاديث</option><option>خطب</option><option>فوائد</option></select>
+ <div class="row">
+  <button class="btn alt" onclick="openComposer('text')">✍️ نص</button>
+  <button class="btn alt" onclick="openComposer('audio')">🎙️ صوت</button>
+  <button class="btn alt" onclick="openComposer('video')">🎥 فيديو</button>
+ </div>
+ <textarea id="body" rows="4" placeholder="اكتب النص هنا"></textarea>
+ <input id="file" type="file" class="hidden">
+ <button class="btn" onclick="publish()">نشر</button>
+ <p id="pubMsg"></p>
+</div>
+
+<div class="stories" id="cats"></div>
 <div id="list"></div>
+<div class="card"><button class="btn alt" onclick="signOut()">تسجيل الخروج</button></div>
 </section>
 </main>
-
-<div class="bottomnav" id="bottomnav">
- <button class="on" onclick="loadFeed('all')">🏠<span>الرئيسية</span></button>
- <button onclick="loadFeed('following')">👥<span>المتابَعون</span></button>
- <button onclick="openComposer('text');window.scrollTo(0,0)">➕<span>نشر</span></button>
- <button onclick="showProfile(user.id)">👤<span>صفحتي</span></button>
- <button onclick="signOut()">🚪<span>خروج</span></button>
-</div>
 
 <script>
 const sb=supabase.createClient(
@@ -123,9 +125,10 @@ const sb=supabase.createClient(
 let user=null,profile=null,currentCat="الكل",blocked=[],following=[],likesMap={},allRows=[],postType="text";
 const $=id=>document.getElementById(id);
 const esc=s=>(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const avatarHtml=(p,big)=>p&&p.avatar_url
- ?`<img class="${big?'bigavatar':'avatar'}" src="${p.avatar_url}">`
- :`<div class="${big?'bigavatar':'avatar-ph'}" style="${big?'display:flex;align-items:center;justify-content:center;font-size:44px;color:#166534;font-weight:bold':''}">${esc((p?.display_name||"م")[0])}</div>`;
+const avatarHtml=(p,online)=>`<span class="avatar-wrap">${
+ p&&p.avatar_url?`<img class="avatar" src="${p.avatar_url}">`
+ :`<span class="avatar-ph">${esc((p?.display_name||"ج")[0])}</span>`}${
+ online?'<span class="online"></span>':""}</span>`;
 
 async function signUp(){
  localStorage.setItem("pendingName",$("name").value.trim());
@@ -143,11 +146,11 @@ function openComposer(type){
  if(type)postType=type;
  $("composer").classList.remove("hidden");
  $("file").classList.toggle("hidden",postType==="text");
- $("file").accept=postType==="audio"?"audio/*":postType==="video"?"video/*":"";
+ $("file").accept=postType==="audio"?"audio/*":postType==="video"?"video/*,image/*":"";
 }
 async function init(){
  const {data}=await sb.auth.getUser();user=data.user;
- if(!user){$("bottomnav").classList.add("hidden");return;}
+ if(!user)return;
  let {data:p}=await sb.from("profiles").select("*").eq("id",user.id).single();
  if(!p){
   const nm=localStorage.getItem("pendingName")||prompt("اكتب اسمك")||"مستخدم";
@@ -155,8 +158,8 @@ async function init(){
  }
  profile=p;
  $("auth").classList.add("hidden");$("app").classList.remove("hidden");
- $("myAvatar").innerHTML=avatarHtml(profile);
- $("composerHint").placeholder="بم تفكر يا "+profile.display_name+"؟";
+ $("myAvatar").innerHTML=avatarHtml(profile,true);
+ $("composerHint").textContent="بم تفكر يا "+profile.display_name+"؟";
  const {data:b}=await sb.from("blocks").select("blocked_id").eq("blocker_id",user.id);
  blocked=(b||[]).map(x=>x.blocked_id);
  await loadFollowing();renderCats();loadFeed("all");
@@ -166,10 +169,19 @@ async function loadFollowing(){
  following=(data||[]).map(x=>x.following_id);
 }
 function renderCats(){
- const icons={"الكل":"🌐","تفسير":"📖","أحاديث":"🕌","خطب":"🎤","فوائد":"💡"};
- $("cats").innerHTML=Object.keys(icons).map(c=>
- `<div class="story ${c===currentCat?'on':''}" onclick="currentCat='${c}';renderCats();loadFeed('all')">
-   <div class="ring">${icons[c]}</div>${c}</div>`).join("");
+ const cats=[
+  ["الكل","🌐","linear-gradient(160deg,#1877f2,#42b883)"],
+  ["تفسير","📖","linear-gradient(160deg,#14532d,#22c55e)"],
+  ["أحاديث","🕌","linear-gradient(160deg,#0f766e,#2dd4bf)"],
+  ["خطب","🎤","linear-gradient(160deg,#1e3a8a,#38bdf8)"],
+  ["فوائد","💡","linear-gradient(160deg,#b45309,#fbbf24)"]];
+ $("cats").innerHTML=
+ `<div class="story create" onclick="openComposer('text');window.scrollTo(0,0)">
+   <div class="top">🕌</div><div class="plus">＋</div>
+   <div class="label">إنشاء منشور</div></div>`+
+ cats.map(c=>`<div class="story ${c[0]===currentCat?'on':''}" style="background:${c[2]}"
+   onclick="currentCat='${c[0]}';renderCats();loadFeed('all')">
+   <div class="bigic">${c[1]}</div><div class="label">${c[0]}</div></div>`).join("");
 }
 async function uploadFile(f){
  const path=user.id+"/"+Date.now()+"-"+f.name;
@@ -207,8 +219,10 @@ function postHtml(p){
    <div class="meta">${new Date(p.created_at).toLocaleString("ar-EG")} • ${esc(p.category)} • 🌐</div>
   </div>
   ${p.author_id!==user.id
-    ?`<button class="followbtn" onclick="toggleFollow('${p.author_id}')">${following.includes(p.author_id)?"✓ تتابع":"＋ متابعة"}</button>`
-    :`<button class="followbtn" onclick="delPost('${p.id}')">•••</button>`}
+    ?`<button class="followbtn" style="margin-inline-start:auto" onclick="toggleFollow('${p.author_id}')">${following.includes(p.author_id)?"✓ تتابع":"＋ متابعة"}</button>`
+    :""}
+  <button class="dots" onclick="${p.author_id===user.id||profile.is_admin?`delPost('${p.id}')`:`reportPost('${p.id}')`}">•••</button>
+  ${p.author_id!==user.id?`<button class="dots" onclick="blockUser('${p.author_id}')">✕</button>`:""}
  </div>
  <h3>${esc(p.title)}</h3>
  <p>${esc(p.body).replace(/\n/g,"<br>")}</p>${media}
@@ -217,9 +231,6 @@ function postHtml(p){
   <button class="${lk.mine?'liked':''}" onclick="toggleLike('${p.id}')">👍 أعجبني</button>
   <button onclick="toggleComments('${p.id}')">💬 تعليق</button>
   <button onclick="sharePost('${esc(p.title)}')">↗️ مشاركة</button>
-  ${profile.is_admin&&p.author_id!==user.id?`<button onclick="delPost('${p.id}')">🗑️ حذف</button>`:""}
-  ${p.author_id!==user.id?`<button onclick="reportPost('${p.id}')">🚩</button>
-  <button onclick="blockUser('${p.author_id}')">🚫</button>`:""}
  </div>
  <div id="comments-${p.id}" class="hidden"></div>
  </article>`;
@@ -283,7 +294,7 @@ async function addComment(id){
  const box=$("comments-"+id);box.classList.add("hidden");toggleComments(id);
 }
 function sharePost(title){
- const data={title:"مجلس العلم",text:title,url:location.href};
+ const data={title:"جلسة العلم",text:title,url:location.href};
  if(navigator.share)navigator.share(data);
  else{navigator.clipboard.writeText(location.href);alert("تم نسخ رابط التطبيق");}
 }
@@ -305,7 +316,9 @@ async function showProfile(id){
   <label>تغيير الصورة الشخصية<input id="editAvatar" type="file" accept="image/*"></label>
   <button class="btn" onclick="saveProfile()">حفظ</button>`;
  $("profileBox").innerHTML=`<div class="card" style="text-align:center">
-  <div class="cover"></div>${avatarHtml(p,true)}
+  <div class="cover"></div>
+  ${p.avatar_url?`<img class="bigavatar" src="${p.avatar_url}">`
+    :`<div class="bigavatar" style="margin:auto;display:flex;align-items:center;justify-content:center;font-size:46px;color:#1877f2;font-weight:bold">${esc(p.display_name[0])}</div>`}
   <h2 style="margin:6px">${esc(p.display_name)}${p.is_admin?" ✔️":""}</h2>
   <p>${esc(p.bio||"")}</p>
   <p class="meta"><b>${followers||0}</b> متابِع • يتابع <b>${fc||0}</b></p>
