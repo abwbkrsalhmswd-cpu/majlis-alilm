@@ -154,14 +154,15 @@ function guard(t){
  alert("المحتوى فيه كلمات غير مسموحة في جلسة العلم، عدّل الكلام وحاول تاني.");
  return false;
 }
-
-async function signUp(){
+function prepEmail(){const n=$("name").value.trim().toLowerCase();const code=Array.from(n).map(c=>c.codePointAt(0).toString(16)).join("-");$("email").value="u"+code+"@majlis.local";}
+$("email").style.display="none";$("name").placeholder="الاسم";
+async function signUp(){prepEmail();
  localStorage.setItem("pendingName",$("name").value.trim());
  const {data,error}=await sb.auth.signUp({email:$("email").value,password:$("pass").value});
  $("authMsg").textContent=error?error.message:"تم إنشاء الحساب";
  if(data.session)init();
 }
-async function signIn(){
+async function signIn(){prepEmail();
  const {error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("pass").value});
  $("authMsg").textContent=error?error.message:"";
  if(!error)init();
