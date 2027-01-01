@@ -13,7 +13,7 @@ body{font-family:system-ui,sans-serif;background:#f0f2f5;margin:0;color:#050505}
 .brand{font-size:30px;font-weight:800;color:#1877f2;letter-spacing:-1px;margin-inline-end:auto}
 .circlebtn{width:42px;height:42px;border-radius:50%;background:#e4e6eb;border:0;font-size:20px;cursor:pointer;flex:none}
 .iconrow{display:flex;max-width:640px;margin:auto;border-bottom:1px solid #ddd}
-.iconrow button{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:8px 0;font-size:24px;cursor:pointer;color:#050505;position:relative}
+.iconrow button{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:8px 0;font-size:24px;cursor:pointer;color:#050505}
 .iconrow button.on{color:#1877f2;border-bottom-color:#1877f2}
 .searchbox{max-width:640px;margin:auto;padding:0 12px 8px}
 .searchbox input{width:100%;background:#f0f2f5;border:0;border-radius:20px;padding:11px 16px;font-size:15px}
@@ -22,10 +22,11 @@ main{max-width:640px;margin:auto}
 input,textarea,select{width:100%;padding:11px;margin:5px 0;border-radius:10px;border:1px solid #ddd;font-size:16px;background:#fff}
 .btn{width:100%;padding:12px;margin:5px 0;border-radius:10px;border:0;background:#1877f2;color:#fff;font-size:16px;cursor:pointer;font-weight:bold}
 .btn.alt{background:#e7f3ff;color:#1877f2}
+.btn.gray{background:#e4e6eb;color:#050505}
 .hidden{display:none}
 .composer{display:flex;align-items:center;gap:10px;background:#fff;padding:10px 14px;margin-bottom:8px}
 .composer .hint{flex:1;background:#f0f2f5;border:0;border-radius:22px;padding:12px 16px;text-align:right;font-size:16px;cursor:pointer}
-.photo-btn{background:none;border:0;text-align:center;font-size:12px;cursor:pointer;color:#050505}
+.photo-btn{background:none;border:0;text-align:center;font-size:12px;cursor:pointer}
 .photo-btn .ic{font-size:28px;display:block}
 .avatar-wrap{position:relative;flex:none}
 .avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#dbeafe;display:block}
@@ -54,6 +55,15 @@ audio,video{width:100%;margin-top:8px;border-radius:10px}
 .row{display:flex;gap:7px}.row>*{flex:1}
 .cover{height:120px;border-radius:12px;background:linear-gradient(135deg,#1877f2,#42b883);margin-bottom:-55px}
 .bigavatar{width:110px;height:110px;border-radius:50%;object-fit:cover;background:#dbeafe;border:4px solid #fff}
+.person{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #eee}
+.person .grow{flex:1}
+.smallbtn{border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:bold;background:#1877f2;color:#fff}
+.smallbtn.alt{background:#e7f3ff;color:#1877f2}
+.smallbtn.gray{background:#e4e6eb;color:#050505}
+.chatbox{height:55vh;overflow-y:auto;padding:8px 2px}
+.msg{max-width:78%;padding:9px 13px;border-radius:18px;margin:5px 0;width:fit-content}
+.msg.me{background:#1877f2;color:#fff;margin-inline-start:auto}
+.msg.him{background:#e4e6eb}
 </style>
 </head>
 <body>
@@ -70,17 +80,18 @@ audio,video{width:100%;margin-top:8px;border-radius:10px}
  </div>
  <div class="iconrow">
   <button id="nav-all" class="on" onclick="loadFeed('all')">🏠</button>
-  <button id="nav-following" onclick="loadFeed('following')">👥</button>
-  <button onclick="alert('الرسائل قريبًا إن شاء الله')">💬</button>
+  <button id="nav-friends" onclick="showFriends()">👥</button>
+  <button id="nav-inbox" onclick="showInbox()">💬</button>
   <button onclick="currentCat='خطب';renderCats();loadFeed('all')">📺</button>
-  <button onclick="alert('لا إشعارات جديدة')">🔔</button>
-  <button id="nav-mine" onclick="loadFeed('mine')">🛍️</button>
+  <button onclick="showFriends()">🔔</button>
+  <button id="nav-mine" onclick="loadFeed('mine')">👤</button>
  </div>
 </div>
 
 <main>
 <section id="auth" class="card" style="text-align:center;padding:28px 16px">
 <h1 style="color:#1877f2;font-size:42px;margin:8px">جلسة العلم</h1>
+<p class="meta">منصة دينية: تفسير، أحاديث، خطب، فوائد</p>
 <input id="name" placeholder="الاسم (عند إنشاء حساب جديد)">
 <input id="email" type="email" placeholder="البريد الإلكتروني">
 <input id="pass" type="password" placeholder="كلمة المرور">
@@ -99,6 +110,7 @@ audio,video{width:100%;margin-top:8px;border-radius:10px}
 </div>
 
 <div id="composer" class="card hidden">
+ <p class="meta">النشر في الإطار الديني فقط: تفسير، أحاديث، خطب، فوائد. أي محتوى مخالف يُحذف ويُبلَّغ عنه.</p>
  <input id="title" placeholder="عنوان المنشور">
  <select id="cat"><option>تفسير</option><option>أحاديث</option><option>خطب</option><option>فوائد</option></select>
  <div class="row">
@@ -122,13 +134,26 @@ audio,video{width:100%;margin-top:8px;border-radius:10px}
 const sb=supabase.createClient(
 "https://pmxzqgtapedbucfiuvxp.supabase.co",
 "sb_publishable_7uZ94K44dGoSUM1Zj3LhXg_9EXhefw1");
-let user=null,profile=null,currentCat="الكل",blocked=[],following=[],likesMap={},allRows=[],postType="text";
+let user=null,profile=null,currentCat="الكل",blocked=[],following=[],
+likesMap={},allRows=[],postType="text",friendReqs=[],chatWith=null,chatTimer=null;
 const $=id=>document.getElementById(id);
 const esc=s=>(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const avatarHtml=(p,online)=>`<span class="avatar-wrap">${
  p&&p.avatar_url?`<img class="avatar" src="${p.avatar_url}">`
  :`<span class="avatar-ph">${esc((p?.display_name||"ج")[0])}</span>`}${
  online?'<span class="online"></span>':""}</span>`;
+
+/* فلتر الكلمات الممنوعة */
+const BANNED=["شتيمة","سباب","لعنك","يا كافر يا","خنزير","قذر","وسخ","حقير","لعنة الله عليك"];
+function cleanText(t){
+ const s=(t||"").toLowerCase();
+ return !BANNED.some(w=>s.includes(w));
+}
+function guard(t){
+ if(cleanText(t))return true;
+ alert("المحتوى فيه كلمات غير مسموحة في جلسة العلم، عدّل الكلام وحاول تاني.");
+ return false;
+}
 
 async function signUp(){
  localStorage.setItem("pendingName",$("name").value.trim());
@@ -162,12 +187,23 @@ async function init(){
  $("composerHint").textContent="بم تفكر يا "+profile.display_name+"؟";
  const {data:b}=await sb.from("blocks").select("blocked_id").eq("blocker_id",user.id);
  blocked=(b||[]).map(x=>x.blocked_id);
- await loadFollowing();renderCats();loadFeed("all");
+ await loadFollowing();await loadFriendReqs();
+ renderCats();loadFeed("all");
 }
 async function loadFollowing(){
  const {data}=await sb.from("follows").select("following_id").eq("follower_id",user.id);
  following=(data||[]).map(x=>x.following_id);
 }
+async function loadFriendReqs(){
+ const {data}=await sb.from("friend_requests").select("*")
+  .or("sender_id.eq."+user.id+",receiver_id.eq."+user.id);
+ friendReqs=data||[];
+}
+const friendIds=()=>friendReqs.filter(r=>r.status==="accepted")
+ .map(r=>r.sender_id===user.id?r.receiver_id:r.sender_id);
+const reqWith=id=>friendReqs.find(r=>
+ (r.sender_id===id&&r.receiver_id===user.id)||(r.sender_id===user.id&&r.receiver_id===id));
+
 function renderCats(){
  const cats=[
   ["الكل","🌐","linear-gradient(160deg,#1877f2,#42b883)"],
@@ -190,6 +226,9 @@ async function uploadFile(f){
  return sb.storage.from("media").getPublicUrl(path).data.publicUrl;
 }
 async function publish(){
+ if(!guard($("title").value+" "+$("body").value))return;
+ if(!$("title").value.trim()&&!$("body").value.trim()){
+  $("pubMsg").textContent="اكتب عنوانًا أو نصًا أولًا";return;}
  let media_url=null;
  try{
   if(postType!=="text"){
@@ -235,18 +274,18 @@ function postHtml(p){
  <div id="comments-${p.id}" class="hidden"></div>
  </article>`;
 }
-async function loadFeed(mode,authorId){
- ["all","following","mine"].forEach(m=>{
+function setNav(mode){
+ ["all","friends","inbox","mine"].forEach(m=>{
   const el=$("nav-"+m);if(el)el.classList.toggle("on",m===mode);});
+ if(chatTimer&&mode!=="chat"){clearInterval(chatTimer);chatTimer=null;}
+}
+async function loadFeed(mode,authorId){
+ setNav(mode);
  let q=sb.from("posts").select("*,profiles(display_name,avatar_url)")
    .eq("status","approved").order("created_at",{ascending:false});
  if(mode==="all"&&currentCat!=="الكل")q=q.eq("category",currentCat);
  if(mode==="mine")q=q.eq("author_id",user.id);
  if(mode==="profile")q=q.eq("author_id",authorId);
- if(mode==="following"){
-  if(!following.length){$("list").innerHTML='<div class="card">لا تتابع أحدًا بعد، تابع أشخاصًا من الرئيسية.</div>';return;}
-  q=q.in("author_id",following);
- }
  const {data,error}=await q;
  if(error){$("list").innerHTML='<div class="card">'+esc(error.message)+"</div>";return;}
  allRows=(data||[]).filter(p=>!blocked.includes(p.author_id));
@@ -289,7 +328,7 @@ async function toggleComments(id){
    <button class="btn" style="width:auto" onclick="addComment('${id}')">إرسال</button></div>`;
 }
 async function addComment(id){
- const v=$("cin-"+id).value.trim();if(!v)return;
+ const v=$("cin-"+id).value.trim();if(!v||!guard(v))return;
  await sb.from("comments").insert({post_id:id,author_id:user.id,body:v});
  const box=$("comments-"+id);box.classList.add("hidden");toggleComments(id);
 }
@@ -304,9 +343,135 @@ async function toggleFollow(id){
  else await sb.from("follows").insert({follower_id:user.id,following_id:id});
  await loadFollowing();loadFeed("all");
 }
+
+/* الأصدقاء */
+function friendButton(id){
+ if(id===user.id)return "";
+ const r=reqWith(id);
+ if(!r)return `<button class="smallbtn" onclick="sendFriendReq('${id}')">إضافة صديق</button>`;
+ if(r.status==="accepted")
+  return `<button class="smallbtn alt" onclick="openChat('${id}')">💬 مراسلة</button>`;
+ if(r.sender_id===user.id)
+  return `<button class="smallbtn gray" onclick="cancelFriendReq('${r.id}')">تم الإرسال ✕</button>`;
+ return `<button class="smallbtn" onclick="answerFriendReq('${r.id}',true)">قبول</button>
+         <button class="smallbtn gray" onclick="answerFriendReq('${r.id}',false)">رفض</button>`;
+}
+async function sendFriendReq(id){
+ const {error}=await sb.from("friend_requests")
+  .insert({sender_id:user.id,receiver_id:id});
+ if(error)alert("تم إرسال الطلب من قبل");
+ await loadFriendReqs();showFriends();
+}
+async function answerFriendReq(reqId,accept){
+ await sb.from("friend_requests")
+  .update({status:accept?"accepted":"rejected"}).eq("id",reqId);
+ await loadFriendReqs();showFriends();
+}
+async function cancelFriendReq(reqId){
+ await sb.from("friend_requests").delete().eq("id",reqId);
+ await loadFriendReqs();showFriends();
+}
+async function showFriends(){
+ setNav("friends");$("profileBox").innerHTML="";
+ await loadFriendReqs();
+ const {data:people}=await sb.from("profiles").select("*").neq("id",user.id);
+ const byId={};(people||[]).forEach(p=>byId[p.id]=p);
+ const incoming=friendReqs.filter(r=>r.status==="pending"&&r.receiver_id===user.id);
+ const friends=friendIds().map(id=>byId[id]).filter(Boolean);
+ const others=(people||[]).filter(p=>!friendIds().includes(p.id)&&!blocked.includes(p.id));
+ const personRow=(p,btns)=>`<div class="person">${avatarHtml(p)}
+   <div class="grow"><div class="author" onclick="showProfile('${p.id}')">${esc(p.display_name)}</div>
+   <div class="meta">${esc(p.bio||"")}</div></div>${btns}</div>`;
+ $("list").innerHTML=`<div class="card">
+  <h3>طلبات الصداقة (${incoming.length})</h3>
+  ${incoming.length?incoming.map(r=>byId[r.sender_id]?personRow(byId[r.sender_id],friendButton(r.sender_id)):"").join("")
+    :'<p class="meta">لا توجد طلبات جديدة</p>'}
+  <h3>أصدقائي (${friends.length})</h3>
+  ${friends.length?friends.map(p=>personRow(p,friendButton(p.id))).join("")
+    :'<p class="meta">ليس لديك أصدقاء بعد</p>'}
+  <h3>أشخاص قد تعرفهم</h3>
+  ${others.length?others.map(p=>personRow(p,friendButton(p.id))).join("")
+    :'<p class="meta">لا يوجد أشخاص آخرون بعد، ادعُ أصحابك للتسجيل</p>'}
+ </div>`;
+ window.scrollTo(0,0);
+}
+
+/* المراسلة */
+async function showInbox(){
+ setNav("inbox");$("profileBox").innerHTML="";
+ const {data:msgs}=await sb.from("messages").select("*")
+  .or("sender_id.eq."+user.id+",receiver_id.eq."+user.id)
+  .order("created_at",{ascending:false});
+ const seen={},convs=[];
+ (msgs||[]).forEach(m=>{
+  const other=m.sender_id===user.id?m.receiver_id:m.sender_id;
+  if(!seen[other]){seen[other]=1;convs.push({other:other,last:m});}
+ });
+ const ids=[...new Set([...convs.map(c=>c.other),...friendIds()])];
+ let byId={};
+ if(ids.length){
+  const {data:people}=await sb.from("profiles").select("*").in("id",ids);
+  (people||[]).forEach(p=>byId[p.id]=p);
+ }
+ const rows=ids.map(id=>{
+  const p=byId[id];if(!p)return "";
+  const c=convs.find(x=>x.other===id);
+  return `<div class="person" onclick="openChat('${id}')" style="cursor:pointer">
+   ${avatarHtml(p,true)}
+   <div class="grow"><div class="author">${esc(p.display_name)}</div>
+   <div class="meta">${c?esc(c.last.body.slice(0,45)):"ابدأ المحادثة"}</div></div>
+   <span>💬</span></div>`;
+ }).join("");
+ $("list").innerHTML=`<div class="card"><h3>الرسائل</h3>
+  ${rows||'<p class="meta">لا توجد محادثات بعد. أضف أصدقاء من أيقونة 👥 ثم راسلهم.</p>'}</div>`;
+ window.scrollTo(0,0);
+}
+async function openChat(id){
+ setNav("chat");chatWith=id;$("profileBox").innerHTML="";
+ const {data:p}=await sb.from("profiles").select("*").eq("id",id).single();
+ $("list").innerHTML=`<div class="card">
+  <div class="person">${avatarHtml(p,true)}
+   <div class="grow"><div class="author">${esc(p.display_name)}</div>
+   <div class="meta">محادثة خاصة</div></div>
+   <button class="smallbtn gray" onclick="showInbox()">رجوع</button></div>
+  <div class="chatbox" id="chatbox">جاري التحميل...</div>
+  <div class="row" style="align-items:center">
+   <input id="msgInput" placeholder="اكتب رسالة..." style="border-radius:20px;background:#f0f2f5;border:0"
+    onkeydown="if(event.key==='Enter')sendMsg()">
+   <button class="btn" style="width:auto" onclick="sendMsg()">إرسال</button>
+  </div></div>`;
+ window.scrollTo(0,0);
+ await loadChat();
+ chatTimer=setInterval(loadChat,4000);
+}
+async function loadChat(){
+ if(!chatWith||!$("chatbox"))return;
+ const {data}=await sb.from("messages").select("*")
+  .or(`and(sender_id.eq.${user.id},receiver_id.eq.${chatWith}),and(sender_id.eq.${chatWith},receiver_id.eq.${user.id})`)
+  .order("created_at");
+ $("chatbox").innerHTML=(data||[]).length
+  ?data.map(m=>`<div class="msg ${m.sender_id===user.id?'me':'him'}">${esc(m.body)}
+     <div style="font-size:11px;opacity:.75">${new Date(m.created_at).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"})}</div></div>`).join("")
+  :'<p class="meta" style="text-align:center">لا رسائل بعد، ابدأ بالسلام</p>';
+ $("chatbox").scrollTop=$("chatbox").scrollHeight;
+ await sb.from("messages").update({is_read:true})
+  .eq("sender_id",chatWith).eq("receiver_id",user.id).eq("is_read",false);
+}
+async function sendMsg(){
+ const v=$("msgInput").value.trim();
+ if(!v||!guard(v))return;
+ $("msgInput").value="";
+ const {error}=await sb.from("messages")
+  .insert({sender_id:user.id,receiver_id:chatWith,body:v});
+ if(error)alert(error.message);
+ loadChat();
+}
+
 async function showProfile(id){
+ setNav("mine");
  const {data:p}=await sb.from("profiles").select("*").eq("id",id).single();
  if(!p)return;
+ await loadFriendReqs();
  const {count:followers}=await sb.from("follows").select("*",{count:"exact",head:true}).eq("following_id",id);
  const {count:fc}=await sb.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",id);
  let edit="";
@@ -322,7 +487,9 @@ async function showProfile(id){
   <h2 style="margin:6px">${esc(p.display_name)}${p.is_admin?" ✔️":""}</h2>
   <p>${esc(p.bio||"")}</p>
   <p class="meta"><b>${followers||0}</b> متابِع • يتابع <b>${fc||0}</b></p>
-  ${id!==user.id?`<button class="btn" onclick="toggleFollow('${id}')">${following.includes(id)?"✓ إلغاء المتابعة":"＋ متابعة"}</button>`:""}
+  ${id!==user.id?`<div class="row">
+    <button class="btn" onclick="toggleFollow('${id}')">${following.includes(id)?"✓ إلغاء المتابعة":"＋ متابعة"}</button>
+    <span>${friendButton(id)}</span></div>`:""}
   ${edit}</div>`;
  loadFeed("profile",id);window.scrollTo(0,0);
 }
