@@ -6,23 +6,28 @@
 <title>مجلس العلم</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{font-family:system-ui,sans-serif;background:#f6f3ec;margin:0;color:#222}
-header{background:#14532d;color:#fff;padding:16px;text-align:center}
-header h1{margin:0;font-size:26px}
-main{max-width:640px;margin:auto;padding:14px}
-.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 5px #0002}
-input,textarea,select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box}
+body{font-family:system-ui,sans-serif;background:#f0f2f5;margin:0;color:#222}
+header{background:#14532d;color:#fff;padding:14px;text-align:center;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:24px}
+main{max-width:640px;margin:auto;padding:12px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px #0002}
+input,textarea,select,button{width:100%;padding:11px;margin:5px 0;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box}
 button{background:#166534;color:#fff;border:0;cursor:pointer}
 button.alt{background:#e7e5e4;color:#222}
 button.danger{background:#b91c1c}
-.row{display:flex;gap:8px}.row>*{flex:1}
-.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+button.liked{background:#dcfce7;color:#166534;font-weight:bold}
+.row{display:flex;gap:7px}.row>*{flex:1}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
 .tabs button{white-space:nowrap;background:#ddd;color:#222}
 .tabs button.on{background:#166534;color:#fff}
 .meta{color:#666;font-size:13px}
 audio,video{width:100%;margin-top:8px;border-radius:10px}
 .small{font-size:13px;padding:8px}
 .hidden{display:none}
+.avatar{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#bbf7d0;vertical-align:middle}
+.bigavatar{width:90px;height:90px;border-radius:50%;object-fit:cover;background:#bbf7d0}
+.author{font-weight:bold;cursor:pointer}
+.comment{background:#f3f4f6;border-radius:10px;padding:8px;margin:6px 0}
 </style>
 </head>
 <body>
@@ -41,147 +46,231 @@ audio,video{width:100%;margin-top:8px;border-radius:10px}
 <section id="app" class="hidden">
 <div class="card">
 <div id="who"></div>
+<div class="row">
+<button class="alt small" onclick="showProfile(user.id)">صفحتي</button>
 <button class="alt small" onclick="signOut()">تسجيل الخروج</button>
 </div>
+</div>
+
+<div id="profileBox"></div>
 
 <div class="tabs" id="cats"></div>
 
 <div class="card">
-<h3>نشر جديد</h3>
+<h3>بم تفكر؟ انشر فائدة</h3>
 <input id="title" placeholder="عنوان المنشور">
-<select id="cat">
-<option>تفسير</option><option>أحاديث</option><option>خطب</option><option>فوائد</option>
-</select>
+<select id="cat"><option>تفسير</option><option>أحاديث</option><option>خطب</option><option>فوائد</option></select>
 <select id="ptype" onchange="toggleFile()">
 <option value="text">نص</option><option value="audio">صوت</option><option value="video">فيديو</option>
 </select>
 <textarea id="body" rows="4" placeholder="اكتب النص هنا"></textarea>
 <input id="file" type="file" class="hidden">
-<button onclick="publish()">إرسال للمراجعة</button>
+<button onclick="publish()">نشر الآن</button>
 <p id="pubMsg"></p>
 </div>
 
 <div class="row">
-<button onclick="loadFeed()">المنشورات</button>
-<button class="alt" onclick="loadMine()">منشوراتي</button>
-<button id="adminBtn" class="alt hidden" onclick="loadPending()">المراجعة</button>
+<button onclick="loadFeed('all')">الرئيسية</button>
+<button class="alt" onclick="loadFeed('following')">المتابَعون</button>
+<button class="alt" onclick="loadFeed('mine')">منشوراتي</button>
 </div>
-<h3 id="listTitle">المنشورات</h3>
+<h3 id="listTitle">الرئيسية</h3>
 <div id="list"></div>
 </section>
 </main>
 
 <script>
-const sb = supabase.createClient(
+const sb=supabase.createClient(
 "https://pmxzqgtapedbucfiuvxp.supabase.co",
-"sb_publishable_7uZ94K44dGoSUM1Zj3LhXg_9EXhefw1"
-);
-let user=null, profile=null, currentCat="الكل", blocked=[];
+"sb_publishable_7uZ94K44dGoSUM1Zj3LhXg_9EXhefw1");
+let user=null,profile=null,currentCat="الكل",blocked=[],following=[],likesMap={};
 const $=id=>document.getElementById(id);
 const esc=s=>(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 async function signUp(){
-  localStorage.setItem("pendingName",$("name").value.trim());
-  const {data,error}=await sb.auth.signUp({email:$("email").value,password:$("pass").value});
-  $("authMsg").textContent=error?error.message:"تم إنشاء الحساب، جاري الدخول...";
-  if(data.session) init();
+ localStorage.setItem("pendingName",$("name").value.trim());
+ const {data,error}=await sb.auth.signUp({email:$("email").value,password:$("pass").value});
+ $("authMsg").textContent=error?error.message:"تم إنشاء الحساب";
+ if(data.session)init();
 }
 async function signIn(){
-  const {error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("pass").value});
-  $("authMsg").textContent=error?error.message:"";
-  if(!error) init();
+ const {error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("pass").value});
+ $("authMsg").textContent=error?error.message:"";
+ if(!error)init();
 }
 async function signOut(){await sb.auth.signOut();location.reload();}
 function toggleFile(){$("file").classList.toggle("hidden",$("ptype").value==="text");}
 
 async function init(){
-  const {data}=await sb.auth.getUser();
-  user=data.user;
-  if(!user)return;
-  let {data:p}=await sb.from("profiles").select("*").eq("id",user.id).single();
-  if(!p){
-    const nm=localStorage.getItem("pendingName")||prompt("اكتب اسمك")||"مستخدم";
-    const r=await sb.from("profiles").insert({id:user.id,display_name:nm}).select().single();
-    p=r.data;
-  }
-  profile=p;
-  $("auth").classList.add("hidden");
-  $("app").classList.remove("hidden");
-  $("who").textContent="أهلًا، "+profile.display_name+(profile.is_admin?" (مشرف)":"");
-  if(profile.is_admin)$("adminBtn").classList.remove("hidden");
-  const {data:b}=await sb.from("blocks").select("blocked_id").eq("blocker_id",user.id);
-  blocked=(b||[]).map(x=>x.blocked_id);
-  renderCats(); loadFeed();
+ const {data}=await sb.auth.getUser();user=data.user;
+ if(!user)return;
+ let {data:p}=await sb.from("profiles").select("*").eq("id",user.id).single();
+ if(!p){
+  const nm=localStorage.getItem("pendingName")||prompt("اكتب اسمك")||"مستخدم";
+  p=(await sb.from("profiles").insert({id:user.id,display_name:nm}).select().single()).data;
+ }
+ profile=p;
+ $("auth").classList.add("hidden");$("app").classList.remove("hidden");
+ $("who").innerHTML=(profile.avatar_url?`<img class="avatar" src="${profile.avatar_url}"> `:"")+
+  "أهلًا، <b>"+esc(profile.display_name)+"</b>"+(profile.is_admin?" (مشرف)":"");
+ const {data:b}=await sb.from("blocks").select("blocked_id").eq("blocker_id",user.id);
+ blocked=(b||[]).map(x=>x.blocked_id);
+ await loadFollowing();
+ renderCats();loadFeed("all");
+}
+async function loadFollowing(){
+ const {data}=await sb.from("follows").select("following_id").eq("follower_id",user.id);
+ following=(data||[]).map(x=>x.following_id);
 }
 function renderCats(){
-  $("cats").innerHTML=["الكل","تفسير","أحاديث","خطب","فوائد"].map(c=>
-  `<button class="${c===currentCat?'on':''}" onclick="currentCat='${c}';renderCats();loadFeed()">${c}</button>`).join("");
+ $("cats").innerHTML=["الكل","تفسير","أحاديث","خطب","فوائد"].map(c=>
+ `<button class="${c===currentCat?'on':''}" onclick="currentCat='${c}';renderCats();loadFeed('all')">${c}</button>`).join("");
+}
+async function uploadFile(f){
+ const path=user.id+"/"+Date.now()+"-"+f.name;
+ const up=await sb.storage.from("media").upload(path,f);
+ if(up.error)throw up.error;
+ return sb.storage.from("media").getPublicUrl(path).data.publicUrl;
 }
 async function publish(){
-  let media_url=null;
-  const type=$("ptype").value;
+ let media_url=null;const type=$("ptype").value;
+ try{
   if(type!=="text"){
-    const f=$("file").files[0];
-    if(!f){$("pubMsg").textContent="اختر ملفًا أولًا";return;}
-    const path=user.id+"/"+Date.now()+"-"+f.name;
-    const up=await sb.storage.from("media").upload(path,f);
-    if(up.error){$("pubMsg").textContent=up.error.message;return;}
-    media_url=sb.storage.from("media").getPublicUrl(path).data.publicUrl;
+   const f=$("file").files[0];
+   if(!f){$("pubMsg").textContent="اختر ملفًا أولًا";return;}
+   media_url=await uploadFile(f);
   }
   const {error}=await sb.from("posts").insert({
-    author_id:user.id,title:$("title").value.trim(),body:$("body").value.trim(),
-    category:$("cat").value,post_type:type,media_url:media_url
+   author_id:user.id,title:$("title").value.trim(),body:$("body").value.trim(),
+   category:$("cat").value,post_type:type,media_url:media_url,status:"approved"});
+  if(error)throw error;
+  $("pubMsg").textContent="تم النشر";
+  $("title").value="";$("body").value="";$("file").value="";
+  loadFeed("all");
+ }catch(e){$("pubMsg").textContent=e.message;}
+}
+function postHtml(p){
+ let media="";
+ if(p.post_type==="audio"&&p.media_url)media=`<audio controls src="${p.media_url}"></audio>`;
+ if(p.post_type==="video"&&p.media_url)media=`<video controls src="${p.media_url}"></video>`;
+ const lk=likesMap[p.id]||{count:0,mine:false};
+ const isFollow=following.includes(p.author_id);
+ return `<article class="card">
+ <div>
+  ${p.profiles?.avatar_url?`<img class="avatar" src="${p.profiles.avatar_url}">`:""}
+  <span class="author" onclick="showProfile('${p.author_id}')">${esc(p.profiles?.display_name||"")}</span>
+  ${p.author_id!==user.id?`<button class="alt small" style="width:auto" onclick="toggleFollow('${p.author_id}')">${isFollow?"إلغاء المتابعة":"متابعة"}</button>`:""}
+ </div>
+ <div class="meta">${esc(p.category)} • ${new Date(p.created_at).toLocaleString("ar-EG")}</div>
+ <h3>${esc(p.title)}</h3><p>${esc(p.body).replace(/\n/g,"<br>")}</p>${media}
+ <div class="row">
+  <button class="${lk.mine?'liked':'alt'} small" onclick="toggleLike('${p.id}')">👍 إعجاب (${lk.count})</button>
+  <button class="alt small" onclick="toggleComments('${p.id}')">💬 تعليقات</button>
+  ${p.author_id===user.id||profile.is_admin
+    ?`<button class="danger small" onclick="delPost('${p.id}')">حذف</button>`
+    :`<button class="alt small" onclick="reportPost('${p.id}')">بلاغ</button>
+      <button class="alt small" onclick="blockUser('${p.author_id}')">حظر</button>`}
+ </div>
+ <div id="comments-${p.id}" class="hidden"></div>
+ </article>`;
+}
+async function loadFeed(mode,authorId){
+ $("listTitle").textContent=mode==="all"?"الرئيسية":mode==="following"?"منشورات المتابَعين":mode==="mine"?"منشوراتي":"المنشورات";
+ let q=sb.from("posts").select("*,profiles(display_name,avatar_url)")
+   .eq("status","approved").order("created_at",{ascending:false});
+ if(mode==="all"&&currentCat!=="الكل")q=q.eq("category",currentCat);
+ if(mode==="mine")q=q.eq("author_id",user.id);
+ if(mode==="profile")q=q.eq("author_id",authorId);
+ if(mode==="following"){
+  if(!following.length){$("list").innerHTML="<p>لا تتابع أحدًا بعد. تابع أشخاصًا من الرئيسية.</p>";return;}
+  q=q.in("author_id",following);
+ }
+ const {data,error}=await q;
+ if(error){$("list").innerHTML="<p>"+esc(error.message)+"</p>";return;}
+ const rows=(data||[]).filter(p=>!blocked.includes(p.author_id));
+ likesMap={};
+ if(rows.length){
+  const {data:likes}=await sb.from("likes").select("*").in("post_id",rows.map(p=>p.id));
+  (likes||[]).forEach(l=>{
+   if(!likesMap[l.post_id])likesMap[l.post_id]={count:0,mine:false};
+   likesMap[l.post_id].count++;
+   if(l.user_id===user.id)likesMap[l.post_id].mine=true;
   });
-  $("pubMsg").textContent=error?error.message:"تم الإرسال، سيظهر بعد موافقة المشرف";
-  if(!error){$("title").value="";$("body").value="";$("file").value="";}
+ }
+ $("list").innerHTML=rows.length?rows.map(postHtml).join(""):"<p>لا توجد منشورات بعد، كن أول من ينشر.</p>";
+ window.scrollTo(0,document.body.scrollHeight>0?window.scrollY:0);
 }
-function postHtml(p,mode){
-  let media="";
-  if(p.post_type==="audio"&&p.media_url)media=`<audio controls src="${p.media_url}"></audio>`;
-  if(p.post_type==="video"&&p.media_url)media=`<video controls src="${p.media_url}"></video>`;
-  let actions="";
-  if(mode==="admin")actions=`<div class="row">
-    <button onclick="setStatus('${p.id}','approved')">موافقة</button>
-    <button class="danger" onclick="setStatus('${p.id}','rejected')">رفض</button></div>`;
-  else actions=`<div class="row">
-    ${p.author_id===user.id?`<button class="danger small" onclick="delPost('${p.id}')">حذف</button>`:
-    `<button class="alt small" onclick="reportPost('${p.id}')">بلاغ</button>
-     <button class="alt small" onclick="blockUser('${p.author_id}')">حظر الناشر</button>`}
-    </div>`;
-  return `<article class="card">
-    <div class="meta">${esc(p.category)} • ${esc(p.profiles?.display_name||"")} • ${new Date(p.created_at).toLocaleDateString("ar-EG")}${mode==="mine"?" • الحالة: "+esc(p.status):""}</div>
-    <h3>${esc(p.title)}</h3><p>${esc(p.body).replace(/\n/g,"<br>")}</p>${media}${actions}
-  </article>`;
+async function toggleLike(id){
+ const lk=likesMap[id]||{mine:false};
+ if(lk.mine)await sb.from("likes").delete().eq("post_id",id).eq("user_id",user.id);
+ else await sb.from("likes").insert({post_id:id,user_id:user.id});
+ loadFeed("all");
 }
-async function queryPosts(mode){
-  let q=sb.from("posts").select("*,profiles(display_name)").order("created_at",{ascending:false});
-  if(mode==="feed"){q=q.eq("status","approved");if(currentCat!=="الكل")q=q.eq("category",currentCat);}
-  if(mode==="mine")q=q.eq("author_id",user.id);
-  if(mode==="admin")q=q.eq("status","pending");
-  const {data,error}=await q;
-  if(error){$("list").innerHTML="<p>"+esc(error.message)+"</p>";return;}
-  const rows=(data||[]).filter(p=>mode!=="feed"||!blocked.includes(p.author_id));
-  $("list").innerHTML=rows.length?rows.map(p=>postHtml(p,mode)).join(""):"<p>لا توجد منشورات هنا بعد.</p>";
+async function toggleComments(id){
+ const box=$("comments-"+id);
+ if(!box.classList.contains("hidden")){box.classList.add("hidden");return;}
+ box.classList.remove("hidden");box.innerHTML="جاري التحميل...";
+ const {data}=await sb.from("comments").select("*,profiles(display_name)")
+  .eq("post_id",id).order("created_at");
+ box.innerHTML=(data||[]).map(c=>
+  `<div class="comment"><b>${esc(c.profiles?.display_name||"")}</b>: ${esc(c.body)}</div>`).join("")+
+  `<div class="row"><input id="cin-${id}" placeholder="اكتب تعليقًا">
+   <button class="small" onclick="addComment('${id}')">إرسال</button></div>`;
 }
-function loadFeed(){$("listTitle").textContent="المنشورات";queryPosts("feed");}
-function loadMine(){$("listTitle").textContent="منشوراتي";queryPosts("mine");}
-function loadPending(){$("listTitle").textContent="بانتظار المراجعة";queryPosts("admin");}
-async function setStatus(id,status){
-  await sb.from("posts").update({status:status}).eq("id",id);loadPending();
+async function addComment(id){
+ const v=$("cin-"+id).value.trim();if(!v)return;
+ await sb.from("comments").insert({post_id:id,author_id:user.id,body:v});
+ const box=$("comments-"+id);box.classList.add("hidden");toggleComments(id);
+}
+async function toggleFollow(id){
+ if(following.includes(id))
+  await sb.from("follows").delete().eq("follower_id",user.id).eq("following_id",id);
+ else await sb.from("follows").insert({follower_id:user.id,following_id:id});
+ await loadFollowing();loadFeed("all");
+}
+async function showProfile(id){
+ const {data:p}=await sb.from("profiles").select("*").eq("id",id).single();
+ if(!p)return;
+ const {count:followers}=await sb.from("follows").select("*",{count:"exact",head:true}).eq("following_id",id);
+ const {count:followingCount}=await sb.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",id);
+ let edit="";
+ if(id===user.id)edit=`
+  <input id="editName" value="${esc(p.display_name)}" placeholder="الاسم">
+  <input id="editBio" value="${esc(p.bio||"")}" placeholder="نبذة عنك">
+  <label>صورة شخصية<input id="editAvatar" type="file" accept="image/*"></label>
+  <button onclick="saveProfile()">حفظ الصفحة</button>`;
+ $("profileBox").innerHTML=`<div class="card" style="text-align:center">
+  ${p.avatar_url?`<img class="bigavatar" src="${p.avatar_url}">`:""}
+  <h2>${esc(p.display_name)}${p.is_admin?" (مشرف)":""}</h2>
+  <p>${esc(p.bio||"")}</p>
+  <p class="meta">المتابِعون: ${followers||0} • يتابع: ${followingCount||0}</p>
+  ${id!==user.id?`<button onclick="toggleFollow('${id}')">${following.includes(id)?"إلغاء المتابعة":"متابعة"}</button>`:""}
+  ${edit}</div>`;
+ loadFeed("profile",id);
+ window.scrollTo(0,0);
+}
+async function saveProfile(){
+ let avatar_url=profile.avatar_url;
+ const f=$("editAvatar").files[0];
+ if(f)avatar_url=await uploadFile(f);
+ const {error}=await sb.from("profiles").update({
+  display_name:$("editName").value.trim(),bio:$("editBio").value.trim(),avatar_url:avatar_url
+ }).eq("id",user.id);
+ if(error)alert(error.message);else location.reload();
 }
 async function delPost(id){
-  if(confirm("حذف المنشور؟")){await sb.from("posts").delete().eq("id",id);loadFeed();}
+ if(confirm("حذف المنشور؟")){await sb.from("posts").delete().eq("id",id);loadFeed("all");}
 }
 async function reportPost(id){
-  const reason=prompt("سبب البلاغ");
-  const {error}=await sb.from("reports").insert({post_id:id,reporter_id:user.id,reason:reason});
-  alert(error?"تم الإبلاغ من قبل":"وصل البلاغ للمشرف");
+ const reason=prompt("سبب البلاغ");
+ const {error}=await sb.from("reports").insert({post_id:id,reporter_id:user.id,reason:reason});
+ alert(error?"تم الإبلاغ من قبل":"وصل البلاغ للمشرف");
 }
 async function blockUser(id){
-  if(confirm("حظر هذا الناشر؟ لن ترى منشوراته.")){
-    await sb.from("blocks").insert({blocker_id:user.id,blocked_id:id});
-    blocked.push(id);loadFeed();
-  }
+ if(confirm("حظر هذا الشخص؟ لن ترى منشوراته.")){
+  await sb.from("blocks").insert({blocker_id:user.id,blocked_id:id});
+  blocked.push(id);loadFeed("all");
+ }
 }
 init();
 </script>
